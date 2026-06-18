@@ -1,0 +1,44 @@
+clear all;
+clc;
+X0 = [0.1,0.2,0.3,0.35,0.6,0.5,10];
+result = fsolve(@Solution,X0);
+
+function R = Solution(X0)
+
+    % x1 -> NaOH mass fraction in product stream
+    % y1 -> PPP mass fraction in product stream
+    % z1 -> EtP mass fraction in product stream
+    % w1 -> Glycerol mass fraction in product stream
+    % p1 -> PPP mass fraction in feed
+    % f -> Single Pass Conversion of the reactor
+    % zeta -> Extent of the reaction
+
+    x1 = X0(1);
+    y1 = X0(2);
+    z1 = X0(3);
+    w1 = X0(4);
+    p1 = X0(5);
+    f = X0(6);
+    zeta = X0(7);
+
+    % Fractional Conversion 
+    R(1) = f - 1 + (303.2891*y1)/(303.2891*p1);
+
+    % NaOH
+    R(2) = (303.2891*x1)/40 - (303.2891*0.007392)/40;
+
+    % PPP
+    R(3) = (303.2891*y1)/807.3 - (303.2891*p1)/807.3 + zeta;
+
+    % EtOH
+    R(4) = (303.2891*0.132914)/46.07 - (303.2891*0.253168)/46.07 + 3*zeta;
+
+    % EtP
+    R(5) = (303.2891*z1)/284.48 - (303.2891*0.000008)/284.48 - 3*zeta;
+
+    % Glycerol
+    R(6) = (303.2891*w1)/92.09 - (303.2891*0.000008)/92.09 - zeta;
+
+    % Sum of mass fractions in product stream
+    R(7) = x1 + y1 + 0.132914 + z1 + w1 - 1;
+end

@@ -1,0 +1,49 @@
+clear all;
+clc;
+X0 = [0.01,0.02,0.04,0.02,0.03,0.25,0.15];
+result = fsolve(@Solution,X0);
+
+function R = Solution(X0)
+
+% Also added an additional 20 g/s supply of NaOH to EtOH distillation
+% column because the amount of NaOH on right side was higher than that on
+% the left side.
+
+% y2 -> Mass fraction of PPP in Bottom stream
+% z2 -> Mass fraction of Ethyl Palmitate in Bottom stream
+% w2 -> Mass fraction of Glycerol in Bottom stream
+% x3 -> Mass fraction of NaOH in Distillate stream
+% q3 -> Mass fraction of EtOH in Distillate Stream
+% z3 -> Mass fraction of EtP in Distillate Stream
+% w3 -> Mass fraction of Glycerol in Distillate Stream
+
+    y2 = X0(1);
+    z2 = X0(2);
+    w2 = X0(3);
+    x3 = X0(4);
+    q3 = X0(5);
+    z3 = X0(6);
+    w3 = X0(7);
+
+    % NaOH
+    R(1) = 303.2891*0.0074 + 20 - 263.5016*0.0426 - 59.7875*x3;
+
+    % PPP
+    R(2) = 303.2891*0.0370 - 263.5016*y2 - 59.7875*0;
+
+    % EtOH
+    R(3) = 303.2891*0.1329 - 263.5016*0.0020 - 59.7875*q3;
+
+    % EtP
+    R(4) = 303.2891*0.7426 - 263.5016*z2 - 59.7875*z3;
+
+    % Gly
+    R(5) = 303.2891*0.0801 - 263.5016*w2 - 59.7875*w3;
+
+    % Bottom Stream
+    R(6) = y2 + 0.0426 + 0.0020 + z2 + w2 - 1;
+
+    % Distillate Stream
+    R(7) = x3 + q3 + z3 + w3 - 1;
+
+end

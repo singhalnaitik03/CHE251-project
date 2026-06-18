@@ -1,0 +1,49 @@
+clear all;
+clc;
+X0 = [0.05,0.0062,0.15,0.2,0.25,0.3,0.0062,50];
+result = fsolve(@Solution,X0);
+
+function R = Solution(X0)
+
+    % x4 -> Mass fraction of NaOH in Top Stream
+    % q4 -> Mass fraction of PPP in Top Stream
+    % z4 -> Mass fraction of EtP in Top Stream
+    % w4 -> Mass fraction of Gly in Top Stream
+    % q5 -> Mass fraction of PPP in Bottom Stream 
+    % y5 -> Mass fraction of EtOH in Bottom Stream
+    % z5 -> Mass fraction of EtP in Bottom Stream
+    % mw -> Mass flow rate of input stream of water
+    
+    x4 = X0(1);
+    q4 = X0(2);
+    z4 = X0(3);
+    w4 = X0(4);
+    q5 = X0(5);
+    y5 = X0(6);
+    z5 = X0(7);
+    mw = X0(8);
+
+    % NaOH
+    R(1) = 263.5016*0.0426 - 305.2663*x4;
+
+    % PPP
+    R(2) = 263.5016*0.0426 - 305.2663*q4 - 224.3065*q5;
+
+    % EtOH
+    R(3) = 263.5016*0.0020 - 305.2663*0.0013 - 224.3065*y5;
+
+    % EtP
+    R(4) = 263.5016*0.8493 - 305.2663*z4 - 224.3065*z5;
+
+    % Gly
+    R(5) = 263.5016*0.0635 - 305.2663*w4;
+
+    % Water
+    R(6) = mw - 305.2663*0.8716;
+
+    % Top Stream
+    R(7) = x4 + q4 + 0.0013 + z4 + w4 + 0.8716 - 1;
+
+    % Bottom Stream
+    R(8) = q5 + y5 + z5 - 1;
+end
